@@ -1,0 +1,94 @@
+{
+  "format": "jcat",
+  "version": 1,
+  "catalogueId": "cat",
+  "revision": "2026-12-13T13:08:15.848Z-1f4bd993-ce48-460d-b9b6-e2d34c3fccf5",
+  "createdAt": "2026-12-13T13:08:15.848Z",
+  "recordCount": 100000,
+  "recordIdField": "id",
+  "schema": {
+    "id": {
+      "type": "string",
+      "nullable": false,
+      "indexed": true
+    },
+    "name": {
+      "type": "string",
+      "nullable": false,
+      "indexed": true,
+      "searchable": true
+    },
+    "category": {
+      "type": "string",
+      "nullable": true,
+      "indexed": true
+    },
+    "brand": {
+      "type": "string",
+      "nullable": false,
+      "indexed": true
+    },
+    "price": {
+      "type": "number",
+      "nullable": false,
+      "indexed": true
+    },
+    "inStock": {
+      "type": "boolean",
+      "nullable": false
+    },
+    "rating": {
+      "type": "number",
+      "nullable": true
+    },
+    "description": {
+      "type": "string",
+      "nullable": false,
+      "searchable": true
+    }
+  },
+  "storage": {
+    "encoding": "jsonl",
+    "recordsPerPage": 256,
+    "pageDigits": 8,
+    "pagePath": "data/{page}.jsonl",
+    "docId": "zero-based-sequential"
+  },
+  "indexConfig": {
+    "nodeFanout": 128,
+    "leafMaxEntries": 512,
+    "postingBlockSize": 4096,
+    "inlinePostingLimit": 128,
+    "keyCollation": "unicode-codepoint-v1"
+  },
+  "indexes": {
+    "id": {
+      "type": "string",
+      "root": "indexes/i-a56145270ce6b3bebd1dd012b73948677dd618d496488bc608a3cb43ce3547dd/root.json"
+    },
+    "category": {
+      "type": "string",
+      "root": "indexes/i-edb2cd3b74c999af70f0b7054990f2072dc6e10a847af6ed05954b8994b730fe/root.json"
+    },
+    "brand": {
+      "type": "string",
+      "root": "indexes/i-04a9fba2f0c404565e6b9c8a4eca48d424f229222e391ab82ccfdb98958925db/root.json"
+    },
+    "price": {
+      "type": "number",
+      "root": "indexes/i-683b531f41ec88a2f345b727afe59757b73162a340a65c86bba62866f8fe556c/root.json"
+    },
+    "name": {
+      "type": "string",
+      "root": "indexes/i-82a3537ff0dbce7eec35d69edc3a189ee6f17d82f353a553f9aa96cb0be3ce89/root.json"
+    }
+  },
+  "textIndex": {
+    "root": "indexes/_text/root.json",
+    "fields": [
+      "name",
+      "description"
+    ],
+    "tokenizer": "unicode-word-v1"
+  }
+}

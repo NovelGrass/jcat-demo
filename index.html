@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JCAT v1 example</title>
+<!--
+  Minimal static-hosting example (spec §12.2).
+  Serve this file and a built catalogue from the same static host, e.g.:
+
+    node jcat-build.mjs build products.jsonl ./public/catalogue \
+      --index=id,category,brand,price,name --text=name,description --id-field=id
+    npx serve .        (or any static server / CDN)
+
+  Then open this page. The catalogue directory must be reachable at
+  ./catalogue/ — adjust CATALOGUE_URL below if you publish elsewhere.
+  No server-side code is involved: the browser fetches manifest.json,
+  index nodes, posting blocks and data pages directly.
+-->
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; }
+  li { margin: .35rem 0; }
+  code { background: #f0f0f0; padding: .1em .3em; border-radius: .25em; }
+</style>
+
+<h1>JCAT v1 example</h1>
+<p>First page of electronics under $500, streamed in batches:</p>
+<ul id="results"><li><em>loading…</em></li></ul>
+<p><button id="more" disabled>Next page</button></p>
+
+<script type="module">
+  import { openCatalogue } from './jcat-browser.js';
+
+  const CATALOGUE_URL = new URL('./catalogue/manifest.json', location.href).href;
+  const list = document.getElementById('results');
+  const moreBtn = document.getElementById('more');
+  let catalogue, cursor = null;
+
+  const filter = {
+    category: 'electronics',
+    brand: { $in: ['Acme', 'Contoso'] },
+    price: { $gte: 100, $lt: 500 },
+  };
+
+  async function loadPage() {
+    list.textContent = '';
+    for await (const batch of catalogue.query({
+      filter,
+      limit: 24,
+      batchSize: 12,
+      fields: ['id', 'name', 'price'],
+      cursor,
+    })) {
+      for (const r of batch.records) {
+        const li = document.createElement('li');
+        li.textContent = `${r.id} — ${r.name} — $${r.price}`;
+        list.appendChild(li);
+      }
+      if (batch.nextCursor) {
+        cursor = batch.nextCursor;   // save to resume later (spec §9.6)
+        moreBtn.disabled = false;
+      } else {
+        moreBtn.disabled = true;
+      }
+      if (batch.done) break;
+    }
+    if (!list.children.length) list.innerHTML = '<li><em>no matches</em></li>';
+  }
+
+  try {
+    catalogue = await openCatalogue(CATALOGUE_URL);
+    await loadPage();
+    moreBtn.addEventListener('click', loadPage);
+  } catch (err) {
+    list.innerHTML = '';
+    const li = document.createElement('li');
+    li.textContent = 'Failed to load catalogue: ' + err.message;
+    list.appendChild(li);
+  }
+</script>
